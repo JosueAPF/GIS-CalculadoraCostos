@@ -16,9 +16,10 @@
       hosp: sum(p.personal, r => personal(r).hosp), seg: sum(p.personal, r => personal(r).seg),
       trans: sum(p.transporte, transporte)
     };
-    const cat = c => sum(p.compras.filter(r => r.categoria === c), compra);
+    const es = (r, c) => r.categoria.toLowerCase() === c.toLowerCase(); // como SUMIF
+    const cat = c => sum(p.compras.filter(r => es(r, c)), compra);
     s.mat = cat('Materiales'); s.equ = cat('Equipos'); s.ter = cat('Terceros');
-    s.otros = sum(p.compras.filter(r => !['Materiales','Equipos','Terceros'].includes(r.categoria)), compra);
+    s.otros = sum(p.compras.filter(r => !['Materiales','Equipos','Terceros'].some(c => es(r, c))), compra);
     s.directos = s.mano+s.alim+s.hosp+s.seg+s.trans+s.mat+s.equ+s.ter+s.otros;
     s.admin = q.gastosAdmin; s.total = s.directos + s.admin;
     const d = 1 - q.isr - q.meta;

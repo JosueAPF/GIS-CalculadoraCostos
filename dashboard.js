@@ -12,7 +12,7 @@
     if (s.estado === 'BAJO META') alertas.push(s.sugerida > s.venta ? 'Bajo meta: falta subir el precio para alcanzarla.' : 'Bajo meta.');
     if (s.venta > 0 && s.neta < 0) alertas.push('Pérdida estimada.');
     if (p.transporte.some(r => r.km > 0 && !(r.rend > 0))) alertas.push('Hay rutas sin rendimiento: su combustible no se suma.');
-    if (s.otros > 0) alertas.push('Hay compras sin categoría reconocida.');
+    if (p.compras.some(r => !['materiales','equipos','terceros','otros'].includes(r.categoria.toLowerCase()))) alertas.push('Hay compras sin categoría reconocida.');
     return { p, s, equilibrio, alertas };
   }
   function metricas(lista) {
@@ -29,8 +29,8 @@
     return grupos;
   }
   function html(lista) {
-    if (!lista.length) return '<h1>Dashboard</h1><p>Crea un proyecto o importa un respaldo para ver métricas.</p>';
-    return '<h1>Dashboard</h1>' + Object.entries(metricas(lista)).map(([moneda, g]) => {
+    if (!lista.length) return '<h1>Indicadores</h1><p>Crea un proyecto o importa un respaldo para ver métricas.</p>';
+    return '<h1>Indicadores</h1>' + Object.entries(metricas(lista)).map(([moneda, g]) => {
       const m = n => esc(moneda) + ' ' + n.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const pct = n => (n * 100).toFixed(1) + ' %';
       const par = (n, v, barra) => `<div><dt>${n}</dt><dd>${v}${barra === undefined ? '' : `<i style="width:${barra * 100}%"></i>`}</dd></div>`;

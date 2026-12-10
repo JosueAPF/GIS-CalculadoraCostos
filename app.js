@@ -44,10 +44,10 @@ function pintar() {
   } else if (tab === 'params') {
     const q = p.params, f = (k, n, m = 1) => input(n, `data-q="${k}" data-m="${m}"`, +(q[k]*m).toFixed(8));
     h += `<p>Estos valores aplican solo a este proyecto. El ISR es una estimación.</p><div class="grid">${f('iva','IVA (%)',100)}${f('isr','ISR estimado (%)',100)}${f('meta','Margen neto objetivo (%)',100)}
-    <label>Base ISR<select data-q="base">${['Ventas','Utilidad'].map(o => `<option ${q.base===o?'selected':''}>${o}</option>`).join('')}</select></label>${f('gastosAdmin','Gastos administrativos')}${f('precioAlt','Precio alternativo sin IVA (0 = sugerido)')}${input('Moneda', 'data-q="moneda"', q.moneda, 1)}</div>`;
+    <label>Base ISR<select data-q="base">${['Ventas','Utilidad'].map(o => `<option ${q.base===o?'selected':''}>${o}</option>`).join('')}</select></label>${f('gastosAdmin','Gastos administrativos')}${f('factor','Factor laboral (multiplica el salario diario)')}${f('precioAlt','Precio alternativo sin IVA (0 = sugerido)')}${input('Moneda', 'data-q="moneda"', q.moneda, 1)}</div>`;
   } else if (tab === 'cot') h += GISCot.form(p);
   else if (tab === 'desv') h += '<div id="desv"></div>';
-  else h += `<h2>Armar este proyecto</h2><div class="barra">${[['personal',`1. Personal (${p.personal.length})`],['transporte',`2. Transporte (${p.transporte.length})`],['compras',`3. Compras (${p.compras.length})`],['params','4. Ajustar parámetros'],['cot','5. Crear cotización']].map(([k,n]) => `<a class="boton pri" href="#p-${p.id}-${k}">${n}</a>`).join('')}</div>` + `<p><button data-pdf="${p.id}">Descargar resumen en PDF</button></p>` + '<div id="res"></div><button data-borrar class="peligro">Eliminar proyecto</button>';
+  else h += `<h2>Armar este proyecto</h2><div class="barra">${[['personal',`1. Personal (${p.colab.length + p.personal.length})`],['transporte',`2. Transporte (${p.transporte.length})`],['compras',`3. Compras (${p.compras.length})`],['params','4. Ajustar parámetros'],['cot','5. Crear cotización']].map(([k,n]) => `<a class="boton pri" href="#p-${p.id}-${k}">${n}</a>`).join('')}</div>` + `<p><button data-pdf="${p.id}">Descargar resumen en PDF</button></p>` + '<div id="res"></div><button data-borrar class="peligro">Eliminar proyecto</button>';
   main.innerHTML = h; GISX.decorar(p, tab); calcular();
 }
 
@@ -90,7 +90,7 @@ main.addEventListener('input', e => {
   guardar(); calcular();
 });
 main.addEventListener('change', e => { if (e.target.getAttribute('aria-invalid') === 'true') { pintar(); aviso('Se restauró el último valor válido.'); } });
-main.addEventListener('submit', e => { e.preventDefault(); const p = GIS.proyecto({ nombre: e.target.n.value.trim() }); p.personal.push(GIS.fila('personal', { cantidad: 1, dias: 1 })); p.editado = new Date().toISOString(); lista.push(p); guardar(); location.hash = `p-${p.id}-personal`; });
+main.addEventListener('submit', e => { e.preventDefault(); const p = GIS.proyecto({ nombre: e.target.n.value.trim(), params: { factor: GISX.datos().factor } }); p.editado = new Date().toISOString(); lista.push(p); guardar(); location.hash = `p-${p.id}-personal`; });
 main.addEventListener('click', e => {
   const b = e.target.closest('button'), { p, tab } = ruta(); if (!b) return;
   const { duplicar, eliminar, pdf } = b.dataset;
@@ -130,7 +130,7 @@ $('#importar').onchange = async e => {
 };
 addEventListener('hashchange', () => { aviso(''); pintar(); scrollTo(0, 0); });
 addEventListener('storage', () => { cargar(); pintar(); estado(); });
-GISX.init({ lista: () => lista, actual: () => ruta().p, guardar, pintar });
+GISX.init({ lista: () => lista, actual: () => ruta().p, guardar, pintar, calcular });
 cargar(); pintar(); estado();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 })();

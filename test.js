@@ -14,4 +14,6 @@ s = G.resumen(G.proyecto()); assert.equal(s.estado, 'SIN DATOS'); near(s.mNeto, 
 assert.throws(() => G.leerRespaldo('{}'));
 assert.deepStrictEqual(G.leerRespaldo(JSON.stringify({ app:'gis-costos', version:1, proyectos:[p] })), [p]);
 assert.strictEqual(typeof G.proyecto().id, 'string');
+const c = G.proyecto({ params:{ factor:1.5 }, colab:[{ salarioMensual:3000, diasTrabajo:4, alimentacionDiaria:25, diasAlimentacion:3, hospedajeDiario:200, diasHospedaje:2, seguro:50, aplicaSeguro:true }] });
+const r = G.resumen(c); near(r.mano, 600); near(r.alim, 75); near(r.hosp, 400); near(r.seg, 50);
 console.log('Todas las pruebas pasaron');
